@@ -1,0 +1,1 @@
+ALTER TABLE order_status DROP CONSTRAINT IF EXISTS fk_order_status_summary;
