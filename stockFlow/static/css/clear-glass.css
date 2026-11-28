@@ -1,0 +1,143 @@
+/* Shared glass materials. Opacity belongs to surfaces, never their content. */
+:root {
+ --glass-panel:linear-gradient(135deg,rgba(255,255,255,.57),rgba(237,244,252,.29));
+ --glass-raised:linear-gradient(135deg,rgba(255,255,255,.76),rgba(235,243,252,.61));
+ --glass-inset:rgba(255,255,255,.24);
+ --glass-line:rgba(255,255,255,.88);
+ --glass-divider:rgba(78,104,137,.19);
+ --glass-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.45),0 16px 35px rgba(20,42,66,.20),0 2px 5px rgba(20,42,66,.09);
+ --sf-text:#182c44; --sf-muted:#465d78; --sf-border:var(--glass-divider);
+ --sf-surface:#edf3fa;
+}
+[data-bs-theme=dark] {
+ --glass-panel:linear-gradient(135deg,rgba(48,66,88,.56),rgba(26,42,63,.34));
+ --glass-raised:linear-gradient(135deg,rgba(45,63,85,.79),rgba(25,41,61,.72));
+ --glass-inset:rgba(131,163,202,.10);
+ --glass-line:rgba(190,215,245,.24);
+ --glass-divider:rgba(180,205,235,.20);
+ --glass-shadow:inset 0 1px 0 rgba(216,234,255,.17),inset 0 -1px 0 rgba(216,234,255,.12),0 18px 42px rgba(3,12,26,.38);
+ --sf-text:#eef5ff; --sf-muted:#bdcee3; --sf-surface:#263b53;
+}
+/* A real environment stays visible between the floating frosted panels. */
+html body { background:#bed2e3; color:var(--sf-text); }
+html[data-bs-theme=dark] body { background:#162a40; }
+html body::before {
+ content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+ background:linear-gradient(#edf5ff12,#d9eaff12),url('/static/images/backgrounds/premium-gallery.webp') center/cover no-repeat;
+}
+html[data-bs-theme=dark] body::before { background-image:linear-gradient(#0a203a72,#0c213b8f),url('/static/images/backgrounds/premium-gallery.webp'); }
+html .spatial-environment { display:none; }
+@media(max-width:1920px) and (max-resolution:1.4dppx) {
+ html body::before { background-image:linear-gradient(#edf5ff12,#d9eaff12),url('/static/images/backgrounds/premium-gallery-1280.webp'); }
+ html[data-bs-theme=dark] body::before { background-image:linear-gradient(#0a203a72,#0c213b8f),url('/static/images/backgrounds/premium-gallery-1280.webp'); }
+}
+html[data-bs-theme] :is(.sidebar,.floating-account-card,.page-heading,.card,.notice,footer,.kanban-column) {
+ background:var(--glass-panel); border:1px solid var(--glass-line); box-shadow:var(--glass-shadow);
+ backdrop-filter:blur(18px) saturate(135%); -webkit-backdrop-filter:blur(18px) saturate(135%);
+ color:var(--sf-text);
+}
+html[data-bs-theme] :is(.modal-content,.dropdown-menu,.toast) {
+ background:var(--glass-raised); border:1px solid var(--glass-line); box-shadow:var(--glass-shadow),0 24px 70px #12263f28;
+ backdrop-filter:blur(28px); -webkit-backdrop-filter:blur(28px); color:var(--sf-text);
+}
+html[data-bs-theme] :is(.workspace-picker,.demo-card,.editor-section,.order-totals,.auth-note,.role-banner,.editor-modal .order-line) {
+ background:var(--glass-inset); border-color:var(--glass-divider); box-shadow:inset 0 1px 0 var(--glass-line);
+}
+html[data-bs-theme] :is(.modal-header,.editor-modal .modal-header,.editor-modal .form-actions,.table thead th) {
+ background:var(--glass-inset); border-color:var(--glass-divider); color:var(--sf-text);
+}
+html[data-bs-theme] .editor-modal .form-actions { background:var(--glass-raised); }
+html[data-bs-theme] :is(.form-control,.form-select,.editor-modal .form-control,.editor-modal .form-select) {
+ background-color:var(--glass-inset); border-color:var(--glass-divider); color:var(--sf-text); box-shadow:inset 0 1px 3px #21364e08;
+}
+html[data-bs-theme] :is(.form-control,.form-select):focus { background-color:var(--sf-surface); border-color:#5684bf; box-shadow:0 0 0 3px #5786c32b; }
+html[data-bs-theme] .form-select option { background:var(--sf-surface); color:var(--sf-text); }
+html[data-bs-theme] input::placeholder { color:var(--sf-muted); opacity:1; }
+html[data-bs-theme] :is(.btn-light,.btn-outline-secondary,.product-action-group .icon-button,.demo-reset) { background:var(--glass-inset); color:var(--sf-text); border-color:var(--glass-divider); box-shadow:inset 0 1px 0 var(--glass-line); }
+html[data-bs-theme] .table { --bs-table-color:var(--sf-text); --bs-table-bg:transparent; --bs-table-border-color:var(--glass-divider); }
+html[data-bs-theme] .table tbody tr:hover { background:var(--glass-inset); }
+html[data-bs-theme] :is(.panel-header p,.page-heading p,.stat-top,.stat-bottom,.table-product small,.stock-item small,.panel-foot,.pagination-bar,.inventory-legend div,.modal-heading-note,.form-label) { color:var(--sf-muted); }
+html[data-bs-theme] :is(.page-heading h1,.brand,.stat-value,.revenue-summary,.donut-center) { color:var(--sf-text); }
+html[data-bs-theme] .donut:after { background:var(--sf-surface); }
+/* Preserve clear blue selection and red deletion/notification indicators. */
+html[data-bs-theme] .nav-link:not(.active) { color:var(--sf-muted); }
+html[data-bs-theme] .nav-link:not(.active):hover { background:var(--glass-inset); color:var(--sf-text); }
+html[data-bs-theme] :is(.floating-account-card .global-search,.floating-account-card .topbar-actions,.nav-path,.topbar) { background:transparent; box-shadow:none; }
+html[data-bs-theme] .modal-backdrop { background:#14263b; --bs-backdrop-opacity:.28; }
+@supports not (backdrop-filter:blur(1px)) {
+ html[data-bs-theme] :is(.sidebar,.floating-account-card,.page-heading,.card,.modal-content,.dropdown-menu,.toast) { background:var(--sf-surface); }
+}
+@media(prefers-reduced-transparency:reduce) {
+ html[data-bs-theme] :is(.sidebar,.floating-account-card,.page-heading,.card,.notice,footer,.kanban-column,.modal-content,.dropdown-menu,.toast) { background:var(--sf-surface); backdrop-filter:none; -webkit-backdrop-filter:none; }
+}
+
+/* Specular edge, clear hierarchy and slightly raised controls evoke spatial glass. */
+html[data-bs-theme] :is(.sidebar,.floating-account-card,.card,.page-heading,.modal-content) { border-top-color:rgba(255,255,255,.95); border-left-color:rgba(255,255,255,.76); border-right-color:rgba(211,231,255,.45); }
+html[data-bs-theme=dark] :is(.sidebar,.floating-account-card,.card,.page-heading,.modal-content) { border-top-color:rgba(225,240,255,.48); border-left-color:rgba(225,240,255,.3); border-right-color:rgba(211,231,255,.14); }
+html[data-bs-theme] .page-inline-image { display:none; }
+html[data-bs-theme] :is(.form-control,.form-select) { backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
+html[data-bs-theme] .nav-path { color:var(--sf-text); text-shadow:0 1px 3px #ffffff9c; }
+html[data-bs-theme=dark] .nav-path { text-shadow:0 1px 3px #0a1b30; }
+html[data-bs-theme] .table tbody td { background:rgba(255,255,255,.10); }
+html[data-bs-theme=dark] .table tbody td { background:rgba(17,34,54,.12); }
+html[data-bs-theme] .table thead th { background:rgba(235,245,255,.48); }
+html[data-bs-theme=dark] .table thead th { background:rgba(26,44,65,.55); }
+@media(prefers-reduced-transparency:reduce) { html body::before { display:none; } }
+html[data-bs-theme] .stats-grid .card.stat { background:var(--glass-panel)!important; box-shadow:var(--glass-shadow); }
+html[data-bs-theme] .nav-path .breadcrumb-label { color:var(--sf-text); }
+
+/* Dark glass needs a stable reading surface over a bright photograph. */
+html[data-bs-theme=dark] {
+ --sf-text:#f4f7ff; --sf-muted:#c9d7e8; --sf-surface:#20334b;
+ --sf-green:#aad0ff; --bs-body-color:#f4f7ff; --bs-heading-color:#f4f7ff;
+ --bs-secondary-color:#c9d7e8; --bs-emphasis-color:#fff;
+ --glass-panel:linear-gradient(135deg,rgba(25,43,64,.88),rgba(18,33,52,.80));
+ --glass-raised:linear-gradient(135deg,rgba(28,46,68,.97),rgba(17,32,50,.94));
+ --glass-inset:rgba(160,191,226,.09);
+ --glass-divider:rgba(197,218,243,.25);
+}
+html[data-bs-theme=dark] :is(h1,h2,h3,h4,h5,h6,.brand,.workspace-picker strong,.profile-name,.stat-value,.revenue-summary,.donut-center,.inventory-legend strong,.table-product strong,.stock-item strong,.notification-copy strong,.editor-section legend,.detail-grid,.order-totals,.grand-total,.timeline-item,.form-check-label,.auth-card) { color:var(--sf-text); }
+html[data-bs-theme=dark] :is(.nav-caption,.eyebrow,.workspace-picker small,.demo-pill,.breadcrumb-label,.panel-header p,.page-heading p,.settings-card>p,.stat-top,.stat-bottom,.panel-foot,.pagination-bar,.table-product small,.stock-item small,.detail-grid small,.timeline-item small,.inventory-legend div,.donut-center small,.revenue-summary small,.order-card p,.order-card-bottom,.auth-card p,.modal-heading-note,.notification-copy small,.category-count,.form-label,footer) { color:var(--sf-muted); }
+html[data-bs-theme=dark] :is(.link-button,.notice a,.notice>i,.auth-note,.role-banner,.editor-section legend i,.icon-button,.global-search>.bi,.global-search input,.section-tab:not(.active),.sort-button,.dropdown-item) { color:#d9eaff; }
+html[data-bs-theme=dark] .text-muted { color:var(--sf-muted)!important; }
+html[data-bs-theme=dark] .table { --bs-table-color:#f4f7ff; --bs-table-hover-color:#fff; --bs-table-striped-color:#f4f7ff; }
+html[data-bs-theme=dark] .table :is(td,th) { color:#f4f7ff; }
+html[data-bs-theme=dark] .table thead th { background:rgba(15,30,49,.7); }
+html[data-bs-theme=dark] :is(.form-control,.form-select,.editor-modal .form-control,.editor-modal .form-select) { color:#f4f7ff; background-color:rgba(10,24,42,.65); border-color:#6d829c; }
+html[data-bs-theme=dark] :is(.form-control[readonly],.form-control:disabled,.form-select:disabled) { color:#c5d3e5; background-color:#2a3c51; opacity:1; }
+html[data-bs-theme=dark] :is(input,textarea)::placeholder { color:#bacbdf; opacity:1; }
+html[data-bs-theme=dark] .dropdown-item:is(:hover,:focus) { background:#3b5473; color:#fff; }
+html[data-bs-theme=dark] :is(.nav-count,.small-avatar,.global-search kbd) { background:#324c6b; color:#fff; border-color:#7187a1; }
+html[data-bs-theme=dark] .chart-wrap text { fill:#dce7f5; }
+html[data-bs-theme=dark] .chart-wrap line { stroke:#7589a2; }
+html[data-bs-theme=dark] .chart-wrap polyline { stroke:#8bdfbe; }
+html[data-bs-theme=dark] .chart-wrap circle { fill:#8bdfbe; }
+html[data-bs-theme=dark] :is(.form-error,.invalid-feedback) { color:#ffb2bd; }
+html[data-bs-theme=dark] .stock-qty strong { color:#ffda95; }
+html[data-bs-theme=dark] .nav-path { text-shadow:0 1px 4px #061222; }
+html[data-bs-theme=dark] .btn-close { opacity:1; }
+
+/* Use the available workspace width; footer follows the page content. */
+html body .workspace main { width:100%; max-width:none; min-height:0; margin:0; padding:16px 0; }
+html body .workspace footer { width:100%; max-width:none; margin:0 0 12px; }
+html body .workspace .topbar { max-width:none; width:100%; }
+/* Row deletion is a neutral icon until interaction, with an accessible name. */
+html[data-bs-theme] .product-action-group .delete-product-button {
+ display:inline-flex; align-items:center; justify-content:center; flex:0 0 40px;
+ width:40px; min-width:40px; height:40px; padding:0; gap:0; border-radius:10px;
+ background:var(--glass-inset)!important; color:var(--sf-text)!important;
+ border:1px solid var(--glass-divider)!important; box-shadow:inset 0 1px 0 var(--glass-line);
+}
+html[data-bs-theme] .product-action-group .delete-product-button i { font-size:20px; line-height:1; }
+html[data-bs-theme] .product-action-group .delete-product-button:is(:hover,:focus-visible) {
+ background:#fcecef!important; color:#b42338!important; border-color:#d67f90!important;
+}
+html[data-bs-theme=dark] .product-action-group .delete-product-button:is(:hover,:focus-visible) {
+ background:#4c2330!important; color:#ffb7c2!important; border-color:#b46b7c!important;
+}
+
+/* Preserve layout while only the breadcrumb/sidebar-control group fades. */
+.nav-path { transition:opacity .2s ease; }
+.nav-path.path-idle:not(:focus-within) { opacity:0; pointer-events:none; }
+.nav-path:focus-within { opacity:1; pointer-events:auto; }
+@media(prefers-reduced-motion:reduce) { .nav-path { transition:none; } }

@@ -1,0 +1,38 @@
+window.SF={data:null,page:document.body.dataset.page,tablePage:1,filter:'',search:'',sort:'name',direction:1,report:'inventory',inventoryTab:'stock'};
+SF.escape=value=>$('<span>').text(String(value??'')).html();
+SF.money=value=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(value);
+SF.date=value=>new Date(value).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+SF.objectFiles={'box-seam':'box','bag':'bag','headphones':'headphones','backpack':'backpack','cup-hot':'mug','person-standing':'shirt','keyboard':'keyboard','cup-straw':'bottle','wallet2':'wallet','grid-3x3-gap':'shelves','usb-drive':'usb','journal':'notebook','handbag':'bag','lamp':'lamp','bounding-box':'mat','speaker':'speaker','square':'cushion','sun':'cap','exclamation-triangle':'warning','currency-rupee':'coin','layers':'shelves','truck':'truck','bar-chart':'chart'};
+SF.objectImage=name=>`<img class="object-image" src="/static/images/objects/${SF.objectFiles[name]||'box'}.svg" alt="" width="44" height="46" aria-hidden="true">`;
+SF.icon=(name,cls='')=>`<span class="product-icon ${cls}">${SF.objectImage(name)}</span>`;
+SF.statusTone=status=>({'Pending':'warning','Processing':'info','Fulfilled':'success','Cancelled':'danger','In stock':'success','Low stock':'warning','Out of stock':'danger','Active':'success','Inactive':'neutral','Deleted':'danger'}[status]||'neutral');
+SF.badge=status=>{const tone=SF.statusTone(status),icon={warning:status==='Low stock'?'exclamation-triangle-fill':'clock',info:'arrow-repeat',success:'check-circle-fill',danger:'exclamation-circle-fill',neutral:'dash-circle'}[tone];return `<span class="status status-${tone}"><i class="bi bi-${icon}" aria-hidden="true"></i>${SF.escape(status)}</span>`;};
+SF.stockStatus=p=>p.quantity===0?'Out of stock':p.quantity<=p.threshold?'Low stock':'In stock';
+SF.canEdit=()=>SF.data.profile.role!=='Viewer';
+SF.canManage=()=>SF.data.profile.role==='Manager';
+SF.toast=(message,type='success')=>{const tone=['success','warning','danger','info','deleted'].includes(type)?type:'info';const icons={success:'check-circle-fill',warning:'exclamation-triangle-fill',danger:'x-circle-fill',info:'info-circle-fill',deleted:'trash3-fill'};$('#appToast').attr('data-tone',tone);$('#toastIcon').attr('class','bi bi-'+icons[tone]);$('#toastTitle').text({success:'Success',warning:'Attention needed',danger:'Action failed',info:'Information',deleted:'Deleted'}[tone]);$('#toastText').text(message);bootstrap.Toast.getOrCreateInstance(document.getElementById('appToast'),{delay:5200}).show();};
+SF.modal=(title,body)=>{
+ const $modal=$('#appModal');
+ $modal.toggleClass('notification-modal',title==='Inventory notifications').removeClass('editor-modal deletion-modal');
+ $('#modalTitle').text(title);$('#modalBody').html(body);$modal.find('.modal-heading-icon,.modal-heading-note').remove();
+ const form=$('#modalBody form'),deletion=/^(Delete product|Recently deleted)/.test(title);
+ $modal.toggleClass('editor-modal',form.length>0).toggleClass('deletion-modal',deletion);
+ if(form.length){
+  const isOrder=form.is('#orderForm'),isStock=form.is('#adjustForm');
+  const icon=isOrder?'bag':isStock?'shelves':'box';
+  $('<span class="modal-heading-icon" aria-hidden="true">').append($('<img>',{src:'/static/images/objects/'+icon+'.svg',alt:''})).prependTo($modal.find('.modal-header'));
+  $('<p class="modal-heading-note">').text(isOrder?'Build your order, review the totals, then create.':isStock?'Record a stock change with a clear adjustment reason.':'Organize your product details, pricing and stock in one place.').prependTo('#modalBody');
+ }
+ bootstrap.Modal.getOrCreateInstance(document.getElementById('appModal')).show();
+};
+SF.closeModal=()=>bootstrap.Modal.getOrCreateInstance(document.getElementById('appModal')).hide();
+SF.empty=(title='No results found',message='Try adjusting your search or filters.')=>`<div class="empty-state"><i class="bi bi-inbox"></i><h3>${SF.escape(title)}</h3><p>${SF.escape(message)}</p></div>`;
+SF.button=(label,action,icon='plus-lg',style='primary')=>`<button class="btn btn-${style}" data-action="${action}"><i class="bi bi-${icon}"></i>${label}</button>`;
+SF.field=(label,name,value='',type='text',extra='')=>`<div class="mb-3"><label class="form-label" for="field-${name}">${label}</label><input id="field-${name}" class="form-control" name="${name}" type="${type}" value="${SF.escape(value)}" ${extra}></div>`;
+SF.formEnd=label=>`<div class="form-error" role="alert"></div><div class="form-actions"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-primary">${label}</button></div></form>`;
+SF.paginate=(items,size=8)=>{const pages=Math.max(1,Math.ceil(items.length/size));SF.tablePage=Math.min(SF.tablePage,pages);return {rows:items.slice((SF.tablePage-1)*size,SF.tablePage*size),footer:`<div class="pagination-bar"><span>Showing ${items.length?(SF.tablePage-1)*size+1:0}–${Math.min(SF.tablePage*size,items.length)} of ${items.length} results</span><div class="pagination-controls"><button class="btn btn-light btn-sm" data-page-step="-1" ${SF.tablePage===1?'disabled':''} aria-label="Previous page"><i class="bi bi-chevron-left"></i></button><span>${SF.tablePage} / ${pages}</span><button class="btn btn-light btn-sm" data-page-step="1" ${SF.tablePage===pages?'disabled':''} aria-label="Next page"><i class="bi bi-chevron-right"></i></button></div></div>`};};
+SF.download=(filename,headers,rows)=>{const cell=v=>'"'+String(v??'').replace(/^[=+\-@\t\r]/,"'$&").replaceAll('"','""')+'"';const csv='\uFEFF'+[headers,...rows].map(row=>row.map(cell).join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);SF.toast('CSV report downloaded.');};
+SF.refresh=()=>StockAPI.request('snapshot').then(data=>{SF.data=data;$('.profile-name').text(data.profile.name);$('.profile-role').text('Workspace '+data.profile.role.toLowerCase());$('#navOrderCount').text(data.orders.filter(o=>['Pending','Processing'].includes(o.status)).length);document.documentElement.dataset.bsTheme=data.preferences.theme;$('#resetDemo').prop('disabled',!SF.canManage()); $('[data-nav=fulfillment]').toggle(data.profile.role!=='Viewer'); $('[data-nav=reports]').toggle(data.profile.role!=='Operator');const alertCount=data.products.filter(p=>p.quantity<=p.threshold).length;$('#notificationButton span').text(alertCount).toggle(data.preferences.lowStock&&alertCount>0);$('#notificationButton').attr('aria-label',`View low stock notifications, ${alertCount} items need attention`);SF.render();});
+SF.submit=(form,action,payload,message)=>{const $form=$(form);if(!form.checkValidity()){form.reportValidity();return;}const button=$form.find('[type=submit]');button.prop('disabled',true).text('Saving…');$form.find('.form-error').text('');StockAPI.request(action,payload).then(()=>{SF.closeModal();SF.toast(message);return SF.refresh();}).fail(error=>$form.find('.form-error').text(error.message)).always(()=>button.prop('disabled',false).text('Save changes'));};
+SF.table=(headers,rows)=>`<div class="table-responsive"><table class="table"><thead><tr>${headers.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+SF.productOptions=(selected='')=>SF.data.products.filter(p=>p.status==='Active').map(p=>`<option value="${p.id}" ${Number(selected)===p.id?'selected':''}>${SF.escape(p.name)} · ${p.quantity} available · ${SF.money(p.price)}</option>`).join('');
